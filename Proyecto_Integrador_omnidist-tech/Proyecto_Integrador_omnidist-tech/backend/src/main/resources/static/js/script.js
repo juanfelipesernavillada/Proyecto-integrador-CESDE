@@ -245,6 +245,7 @@ function logout() {
   // Clear cart on logout (anonymous users don't keep cart)
   cart = [];
   updateCart();
+  saveCartToStorage();
 
   document.getElementById("adminDashboard").classList.remove("active");
   document.getElementById("employeeDashboard").classList.remove("active");
@@ -711,23 +712,50 @@ document.head.appendChild(style);
 // ========================================
 
 function saveCartToStorage() {
-  // Only persist cart if a user is logged in
-  if (currentUser) {
+  try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (error) {
+    console.error("No se pudo guardar el carrito:", error);
   }
 }
 
 function loadCartFromStorage() {
-  if (currentUser) {
+  try {
+    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+    const parsedCart = savedCart ? JSON.parse(savedCart) : [];
+
+    if (!Array.isArray(parsedCart)) {
+      throw new TypeError("El contenido guardado del carrito no es válido.");
+    }
+
+    cart = parsedCart
+      .filter(
+        (item) =>
+          item &&
+          typeof item.name === "string" &&
+          item.name.trim().length > 0 &&
+          typeof item.price === "number" &&
+          Number.isFinite(item.price) &&
+          item.price >= 0 &&
+          Number.isInteger(item.quantity) &&
+          item.quantity > 0,
+      )
+      .map((item) => ({
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+      }));
+  } catch (error) {
+    console.error("No se pudo cargar el carrito:", error);
+    cart = [];
+
     try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      if (saved) {
-        cart = JSON.parse(saved);
-      }
-    } catch (e) {
-      cart = [];
+      localStorage.removeItem(CART_STORAGE_KEY);
+    } catch (storageError) {
+      console.error("No se pudo limpiar el carrito inválido:", storageError);
     }
   }
+
   updateCart();
 }
 
@@ -970,13 +998,35 @@ function subscribeNewsletter(e) {
 
 // Carga los productos desde el backend.
 async function loadProductsFromBackend() {
+  let backendProducts;
+
+  // Primero se comprueba exclusivamente la comunicación con la API.
   try {
-    products = await getProductsFromBackend();
-    renderProductsTable();
-    document.getElementById("totalProducts").textContent = products.length;
+    backendProducts = await getProductsFromBackend();
   } catch (error) {
-    console.error("Backend no disponible:", error);
+    console.error("Error real al consultar el backend:", error);
     showToast("No se pudo conectar con el backend", "error");
+    return;
+  }
+
+  if (!Array.isArray(backendProducts)) {
+    console.error("El backend respondió, pero la respuesta no es una lista de productos.");
+    return;
+  }
+
+  // La API respondió correctamente.
+  products = backendProducts;
+  console.info(`Backend conectado correctamente: ${products.length} productos recibidos.`);
+
+  // Estas vistas solo existen en páginas que tengan esos elementos.
+  const productsTableBody = document.getElementById("productsTableBody");
+  if (productsTableBody) {
+    renderProductsTable();
+  }
+
+  const totalProductsElement = document.getElementById("totalProducts");
+  if (totalProductsElement) {
+    totalProductsElement.textContent = products.length;
   }
 }
 
@@ -1244,6 +1294,6 @@ document.addEventListener("DOMContentLoaded", function () {
   document.head.appendChild(quantityStyles);
 
   // ---- Initial render ----
-  updateCart();
+  loadCartFromStorage();
   renderChatHistory();
 });

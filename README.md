@@ -29,22 +29,21 @@ Proyecto-integrador-CESDE/
 ├── README.md
 ├── .gitignore
 ├── linkGithub.txt
-├── docs/
-│   └── scrum/
-│       ├── README.md
-│       ├── product-backlog.md
-│       ├── user-stories.md
-│       └── estimation-and-sprints.md
-└── Proyecto_Integrador_omnidist-tech/
-    ├── .vscode/                         # configuración de desarrollo existente
-    └── Proyecto_Integrador_omnidist-tech/
-        ├── README.md                    # notas de Backend 1
-        ├── backend/                     # aplicación Spring Boot y frontend servido por ella
-        ├── docs/ARQUITECTURA_BACKEND1.md
-        └── omnidist-tech/               # copia independiente del frontend existente
+├── .vscode/                             # configuración de desarrollo existente
+├── backend/                             # aplicación Spring Boot y frontend servido por ella
+│   └── README.md                        # notas de Backend 1 y CLI de Semana 12
+└── docs/
+    ├── ARQUITECTURA_BACKEND1.md         # arquitectura REST/POO (Semana 6)
+    ├── ARQUITECTURA_CLI_SEMANA12.md     # arquitectura de la CLI (Semana 12)
+    ├── DIAGRAMA_CLASES_*.{puml,dot,png,svg}
+    └── scrum/
+        ├── README.md
+        ├── product-backlog.md
+        ├── user-stories.md
+        └── estimation-and-sprints.md
 ```
 
-La carpeta del proyecto tiene un nivel de anidación repetido y existen dos ubicaciones del frontend. Se conserva esa organización para no cambiar rutas de código en esta entrega; antes de eliminar o fusionar copias, el equipo debe comparar sus diferencias y confirmar cuál es la fuente que desea mantener.
+La estructura está aplanada: `backend/` y `docs/` cuelgan directamente de la raíz. La copia antigua del frontend (`omnidist-tech/`) se eliminó porque `backend/src/main/resources/static/` es la versión activa y más reciente; la copia anterior sigue disponible en el historial de Git (commit `1b3adaf`).
 
 ## Ejecución local del backend
 
@@ -58,7 +57,7 @@ La carpeta del proyecto tiene un nivel de anidación repetido y existen dos ubic
 Desde la raíz del repositorio, ejecuta:
 
 ```bash
-cd Proyecto_Integrador_omnidist-tech/Proyecto_Integrador_omnidist-tech/backend
+cd backend
 mvn spring-boot:run
 ```
 
@@ -80,6 +79,6 @@ Proyecto de uso académico para CESDE.
 
 ## Entrega de Backend 1 - Semana 12
 
-El backend incorpora una aplicación CLI académica en el paquete `app`, además de la aplicación web Spring Boot de Semana 6. Son dos modos de ejecución distintos dentro del mismo módulo. La documentación de la CLI se encuentra en `Proyecto_Integrador_omnidist-tech/Proyecto_Integrador_omnidist-tech/docs/ARQUITECTURA_CLI_SEMANA12.md`, junto con sus diagramas. El CLI incluye lectura centralizada, validación de entradas, puertos de servicio/repositorio e inventario CRUD en memoria.
+El backend incorpora una aplicación CLI académica en el paquete `app`, además de la aplicación web Spring Boot de Semana 6. Son dos modos de ejecución distintos dentro del mismo módulo. La documentación de la CLI se encuentra en `docs/ARQUITECTURA_CLI_SEMANA12.md`, junto con sus diagramas. El CLI incluye lectura centralizada, validación de entradas, puertos de servicio/repositorio e inventario CRUD en memoria.
 
-Para ejecutar la CLI, entra en `Proyecto_Integrador_omnidist-tech/Proyecto_Integrador_omnidist-tech/backend` y ejecuta `mvn -DskipTests compile` seguido de `java -cp target/classes app.Application`. Para iniciar la aplicación web, utiliza `mvn spring-boot:run` en el mismo directorio.
+Para ejecutar la CLI, entra en `backend` y ejecuta `mvn -DskipTests compile` seguido de `java -cp target/classes app.Application`. Para iniciar la aplicación web, utiliza `mvn spring-boot:run` en el mismo directorio.

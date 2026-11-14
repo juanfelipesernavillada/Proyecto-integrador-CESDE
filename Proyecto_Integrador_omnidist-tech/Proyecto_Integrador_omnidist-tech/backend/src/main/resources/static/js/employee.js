@@ -8,6 +8,7 @@
 
 const users = {
   "admin@omnidist.com": { password: "admin123", name: "Administrador" },
+  "empleado@omnidist.com": { password: "emp123", name: "Empleado" },
 };
 
 let currentUser = null;
@@ -292,9 +293,9 @@ function handleLogin(e) {
 
   if (users[email] && users[email].password === password) {
     currentUser = { email, ...users[email] };
-    document.getElementById("adminLogin").style.display = "none";
-    document.getElementById("adminDashboard").classList.add("active");
-    document.getElementById("adminName").textContent = currentUser.name;
+    document.getElementById("employeeLogin").classList.remove("active");
+    document.getElementById("employeeDashboard").classList.add("active");
+    document.getElementById("employeeName").textContent = currentUser.name;
     loadDashboardData();
     showToast("Bienvenido al panel de administración", "success");
   } else {
@@ -304,8 +305,8 @@ function handleLogin(e) {
 
 function logout() {
   currentUser = null;
-  document.getElementById("adminDashboard").classList.remove("active");
-  document.getElementById("adminLogin").style.display = "flex";
+  document.getElementById("employeeDashboard").classList.remove("active");
+  document.getElementById("employeeLogin").classList.add("active");
   document.getElementById("loginForm").reset();
   showToast("Sesión cerrada", "success");
 }
@@ -355,7 +356,8 @@ function loadDashboardData() {
   document.getElementById("statRevenue").textContent =
     "$" + orders.reduce((sum, o) => sum + o.total, 0).toFixed(2);
   document.getElementById("statProducts").textContent = products.length;
-  document.getElementById("statCustomers").textContent = customers.length;
+  document.getElementById("statLowStock").textContent =
+    products.filter((product) => Number(product.stock) < 10).length;
 
   // Render recent orders
   renderRecentOrders();
@@ -505,6 +507,7 @@ function saveProduct(e) {
   closeProductModal();
   renderProducts();
   document.getElementById("statProducts").textContent = products.length;
+  document.getElementById("statLowStock").textContent = products.filter((product) => Number(product.stock) < 10).length;
 }
 
 function deleteProduct(id) {
@@ -512,6 +515,7 @@ function deleteProduct(id) {
     products = products.filter((p) => p.id !== id);
     renderProducts();
     document.getElementById("statProducts").textContent = products.length;
+    document.getElementById("statLowStock").textContent = products.filter((product) => Number(product.stock) < 10).length;
     showToast("Producto eliminado", "success");
   }
 }
@@ -1024,4 +1028,4 @@ document.head.appendChild(style);
 
 // Check if already logged in (session persistence would go here)
 // For now, show login by default
-document.getElementById("adminLogin").style.display = "flex";
+document.getElementById("employeeLogin").classList.add("active");
